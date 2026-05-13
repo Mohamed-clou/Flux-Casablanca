@@ -1,0 +1,9 @@
+route_id,route_short_name,route_long_name,route_type,route_color
+T1,T1,Tramway Ligne 1 — Casa Port ↔ Hay Hassani,0,E63535
+T2,T2,Tramway Ligne 2 — Ain Sebaa ↔ Sidi Moumen,0,3B8ADE
+B10,Bus 10,Bus 10 — Casa Voyageurs ↔ Ain Sebaa via Al Fida,3,4CAF50
+B16,Bus 16,Bus 16 — Derb Ghallef ↔ Sidi Bernoussi via Hay Mohammadi,3,FF9800
+B20,Bus 20,Bus 20 — Maarif ↔ Sidi Moumen via Ben Msik,3,9C27B0
+B36,Bus 36,Bus 36 — Anfa ↔ Ain Sebaa via Roches Noires,3,00BCD4
+B45,Bus 45,Bus 45 — Oasis ↔ Moulay Rachid via Sbata,3,795548
+B52,Bus 52,Bus 52 — Casa Port ↔ Sidi Bernoussi (Circulaire Nord),3,E91E63
