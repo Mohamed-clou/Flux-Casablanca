@@ -1,78 +1,72 @@
-import {
-  STOPS, ROUTES, generateHeatmap, generateIsochrone, generateSaturation,
-  type Stop, type RouteLine, type HeatPoint, type SaturationStats,
-} from "./casablanca-data";
+/**
+ * Centralized API service.
+ * Reads base URL from VITE_API_BASE_URL (or VITE_API_BASE) and uses the live backend.
+ */
+import { CASA_CENTER } from "./mock-data";
+import type { Route, Stop, Vehicle } from "./mock-data";
 
-const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "");
+const BASE = (import.meta.env?.VITE_API_BASE_URL ?? import.meta.env?.VITE_API_BASE ?? "")
+  .replace(/\/$/, "");
 
-async function tryFetch<T>(path: string, fallback: () => T | Promise<T>): Promise<T> {
-  if (!BASE) return await fallback();
+type Mode = "live" | "mock" | "unknown";
+let _mode: Mode = "unknown";
+const listeners = new Set<(m: Mode) => void>();
+export function getApiMode() { return _mode; }
+export function onApiModeChange(cb: (m: Mode) => void) {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+function setMode(m: Mode) {
+  if (_mode === m) return;
+  _mode = m;
+  listeners.forEach((cb) => cb(m));
+}
+
+async function fetchJson<T>(path: string): Promise<T> {
+  const url = `${BASE}${path}`;
+  if (!BASE) {
+    setMode("mock");
+    throw new Error("API base URL is not configured");
+  }
   try {
-    const r = await fetch(`${BASE}${path}`, { headers: { Accept: "application/json" } });
-    if (!r.ok) throw new Error(`${r.status}`);
-    return (await r.json()) as T;
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+    }
+    setMode("live");
+    return (await res.json()) as T;
   } catch {
-    return await fallback();
+    setMode("mock");
+    throw new Error(`Unable to reach ${url}`);
   }
 }
 
 export const api = {
-  getStops: () =>
-    tryFetch<any[]>("/stops", () => STOPS).then((raw) =>
-      raw.map((s) =>
-        s.id !== undefined ? s : {
-          id:    s.stop_id,
-          name:  s.stop_name,
-          lat:   parseFloat(s.stop_lat),
-          lon:   parseFloat(s.stop_lon),
-          lines: [],
-        }
-      )
-    ),
-
-  getRoutes: () =>
-  tryFetch<any[]>("/routes", () => ROUTES).then((raw) =>
-    raw.map((r) =>
-      r.id !== undefined ? r : {
-        id:       r.route_id,
-        name:     r.name ?? r.route_id,
-        type:     r.type === "tramway" ? "tram" : "bus",
-        color:    r.color ?? "#1e88e5",
-        geometry: r.geometry ?? { type: "LineString", coordinates: [] },
-      }
-    )
-  ),
-
-  getHeatmap: (hour: number) =>
-    tryFetch<HeatPoint[]>(`/heatmap?hour=${hour}`, () => generateHeatmap(hour)),
-
-  getIsochrone: (stop: { id: string; lat: number; lon: number }, minutes: number) =>
-  tryFetch<GeoJSON.Feature | null>(
-    `/isochrone?stop_id=${encodeURIComponent(stop.id)}&minutes=${minutes}`,
-    () => {
-      const km     = (minutes / 60) * 14;
-      const degLat = km / 111;
-      const degLon = km / (111 * Math.cos((stop.lat * Math.PI) / 180));
-      const N      = 48;
-      const points: [number, number][] = [];
-      for (let i = 0; i <= N; i++) {
-        const a     = (i / N) * Math.PI * 2;
-        const noise = 0.75 + 0.35 * Math.sin(a * 3) + 0.15 * Math.cos(a * 5);
-        points.push([
-          stop.lon + degLon * Math.cos(a) * noise,
-          stop.lat + degLat * Math.sin(a) * noise,
-        ]);
-      }
-      return Promise.resolve({
-        type:       "Feature" as const,
-        properties: { stopId: stop.id, minutes },
-        geometry:   { type: "Polygon" as const, coordinates: [points] },
-      });
-    }
-  ),
-
-  getSaturation: () =>
-    tryFetch<SaturationStats>("/saturation", () => generateSaturation()),
+  center: CASA_CENTER,
+  stops: () => fetchJson<Stop[]>("/api/stops/"),
+  stop: (id: string) => fetchJson<Stop>("/api/stops/" + id),
+  stopLines: (id: string) => fetchJson<string[]>("/api/stops/" + id + "/lines"),
+  stopSchedule: (id: string) => fetchJson<any[]>("/api/stops/" + id + "/schedule"),
+  searchStops: (q: string) => fetchJson<Stop[]>("/api/stops/search?q=" + encodeURIComponent(q)),
+  search: (q: string) => fetchJson<{ stops: Stop[]; routes: Route[] }>("/api/search/?q=" + encodeURIComponent(q)),
+  nearby: (lat: number, lon: number) => fetchJson<any[]>("/api/nearby/?lat=" + lat + "&lon=" + lon),
+  routes: () => fetchJson<Route[]>("/api/routes/"),
+  routesGeo: () => fetchJson<any>("/api/routes/geo"),
+  routeLive: (id: string) => fetchJson<any[]>("/api/routes/" + id + "/live"),
+  vehicles: () => fetchJson<Vehicle[]>("/api/vehicles/"),
+  vehicleDetails: (routeId: string) => fetchJson<any[]>("/api/vehicle-details/" + routeId),
+  gtfsRt: () => fetchJson<any>("/api/gtfs-rt/"),
+  journey: async (origin: string, destination: string) => {
+    const data = await fetchJson<any>(
+      "/api/journey/?origin=" + encodeURIComponent(origin) + "&destination=" + encodeURIComponent(destination)
+    );
+    if (data?.error) throw new Error(data.error);
+    return data;
+  },
+  isochrone: (originId: string, minutes: number) => fetchJson<any>("/api/isochrone/?stop_id=" + encodeURIComponent(originId) + "&minutes=" + minutes),
+  heatmap: () => fetchJson<any>("/api/heatmap/"),
+  dashboardStats: () => fetchJson<any>("/api/dashboard/stats"),
+  networkGeoJSON: () => fetchJson<any>("/api/network/geojson"),
 };
 
-export const usingMock = !BASE;
+export type { Stop, Route, Vehicle };

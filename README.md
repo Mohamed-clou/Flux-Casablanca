@@ -1,89 +1,86 @@
-# Flux Casablanca (UrbanFlow)
+# Transport Flux Casablanca
 
-A web dashboard to explore and analyze the **public transport network of Casablanca** (tramway and bus lines): see the network on a map, find congested areas by hour, and compute which areas you can reach from a stop in a given time.
+A smart public transport platform for **Casablanca** (tramway and bus). It shows the network on a live map, plans journeys between two places, computes which areas you can reach in a given time (isochrones), and simulates real-time vehicle positions.
 
-The data follows the **GTFS** format (the standard used by transit agencies for stops, routes and timetables).
+The data uses the **GTFS** standard (stops, routes, shapes, timetables) and a simulated **GTFS-Realtime** feed.
 
 ## Features
 
 | Page | What it does |
 |------|--------------|
-| **Dashboard** | Overview of the network on an interactive map, filter by tram / bus |
-| **Network** | All tramway and bus lines with their stops and colors |
-| **Heatmap** | Traffic density by hour of the day (hour slider) |
-| **Isochrones** | Areas reachable from a stop in 10, 20, 30 or 45 minutes, and comparison between two stops |
-| **Analysis** | Top 10 busiest stops, congestion and ridership per hour, congested and badly served zones |
-| **Admin** | Management of the GTFS data |
+| **Live Map** | Tram and bus lines, stops and moving vehicles on an interactive map |
+| **Journey Planner** | Route from A to B (stop names, addresses or coordinates) with walking and transit legs |
+| **Isochrones** | Area reachable from a stop in N minutes, computed on a graph of the network |
+| **Nearby Stops** | Stops around a position, with the lines and next departure times |
+| **Stops / Routes** | Search and details of every stop and line |
+| **Live Vehicles** | Simulated real-time positions and speeds |
+| **Admin** | Network statistics, GTFS-RT feed and network view (demo password) |
+
+## How it works
+
+- The backend loads the GTFS files and builds a **graph of the network with NetworkX** (stops as nodes, travel times as edges).
+- **Journeys** use Dijkstra shortest paths, plus walking legs to and from the nearest stop (haversine distance).
+- **Isochrones** run Dijkstra with a time limit and build a polygon around reachable stops with **Shapely**.
+- **Geocoding** of addresses uses OpenStreetMap Nominatim.
+- If the API is offline, the frontend switches to built-in demo data so it can still be tried.
 
 ## Tech stack
 
-**Frontend**
-- React + TypeScript, Vite
-- TanStack Router and TanStack Query
-- MapLibre GL and deck.gl for the maps and heatmap layers
-- Recharts for the charts
-- Tailwind CSS and shadcn/ui (Radix) components
+**Frontend:** React, TypeScript, Vite, TanStack Router and Start, Tailwind CSS, shadcn/ui, Leaflet / MapLibre maps
+**Backend:** Python, FastAPI, pandas, NetworkX, Shapely, httpx, geopy, SQLite
 
-**Backend**
-- Python, FastAPI
-- GTFS files (`stops.txt`, `routes.txt`, `shapes.txt`, `stop_times.txt`) for Casablanca lines T1, T2 and several bus lines
-
-## Architecture
+## Project structure
 
 ```
-frontend/  React app (maps, charts, pages)
-backend/   FastAPI REST API that reads the GTFS data
-  backend/app/main.py   API entry point
-  backend/data/         GTFS files
+backend/
+  app/main.py        FastAPI app, 15 routers under /api
+  app/api/           endpoints: stops, routes, journey, isochrone, nearby, vehicles, gtfs-rt, ...
+  app/services/      business logic: GTFS loading, graph, routing, isochrones, geocoding
+  app/db/            SQLite models
+  data/              GTFS files (stops, routes, shapes, stop_times)
+frontend/
+  src/routes/        pages (live map, journey, isochrones, admin, ...)
+  src/lib/api.ts     API client with demo-data fallback
 ```
-
-API endpoints:
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/stops` | List of stops with coordinates |
-| `GET /api/routes` | Tram and bus lines with their geometry |
-| `GET /api/heatmap?hour=8` | Congestion points for a given hour |
-| `GET /api/isochrone?stop_id=S01&minutes=20` | Reachable area from a stop |
-| `GET /api/stop-times` | Timetables |
-
-If the API is not reachable, the frontend falls back to built-in sample data, so the interface can be tried on its own.
 
 ## Run it locally
+
+**Backend**
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+API docs: http://localhost:8000/docs
 
 **Frontend**
 
 ```bash
 cd frontend
+cp .env.example .env            # points to http://localhost:8000
 npm install
 npm run dev
 ```
 
-To connect it to the API, create `frontend/.env` with:
+## API examples
 
 ```
-VITE_API_URL=http://localhost:8000/api
+GET /api/stops
+GET /api/journey?origin=S01&destination=S12
+GET /api/isochrone?stop_id=S01&minutes=20
+GET /api/nearby?lat=33.59&lon=-7.61
+GET /api/gtfs-rt
 ```
 
-**Backend**
+## Limits
 
-```bash
-cd backend/backend
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install fastapi uvicorn
-uvicorn app.main:app --reload --port 8000
-```
+- The GTFS data covers a sample of lines (T1, T2 and several bus lines), not the full official network.
+- Vehicle positions are simulated, not a real operator feed.
 
-Then open the API docs at http://localhost:8000/docs.
+## Authors
 
-## Status
-
-Work in progress. Next steps:
-- Push the API route modules (`app/api/`) and fill `requirements.txt`
-- Use real GTFS data from the Casablanca transport operator
-- Deploy a live demo
-
-## Author
-
-Mohamed Benalla, cybersecurity and IT student, Morocco.
+Mohamed Benalla and Jihane (team project).

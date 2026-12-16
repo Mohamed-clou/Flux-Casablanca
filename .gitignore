@@ -1,6 +1,12 @@
-venv/
-.venv/
-.env
-__pycache__/
 node_modules/
 dist/
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.db
+.lovable/
+.tanstack/

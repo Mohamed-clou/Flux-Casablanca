@@ -1,184 +1,88 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState, useRef } from "react";
-import { AppShell } from "@/components/AppShell";
-import { Header } from "@/components/Header";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Upload, FileCheck2, Loader2, Database, CheckCircle2, XCircle } from "lucide-react";
-import { toast } from "sonner";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Shield, LayoutDashboard, Network, LogOut, ArrowLeft, Radio, BarChart3 } from "lucide-react";
+import { MockBanner } from "@/components/mock-banner";
 
-export const Route = createFileRoute("/admin")({ component: AdminPage });
+const ADMIN_PASSWORD = "casa2026";
+const STORAGE_KEY = "casa_admin_authed";
 
-interface LogEntry { time: string; level: "info" | "ok" | "error"; msg: string; }
+export const Route = createFileRoute("/admin")({ component: AdminLayout });
 
-function AdminPage() {
-  const [file, setFile] = useState<File | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [logs, setLogs] = useState<LogEntry[]>([
-    { time: now(), level: "info", msg: "Système prêt — en attente d'un fichier GTFS." },
-  ]);
-  const inputRef = useRef<HTMLInputElement>(null);
+function AdminLayout() {
+  const [authed, setAuthed] = useState(false);
+  const [pwd, setPwd] = useState("");
+  const [error, setError] = useState("");
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  function appendLog(level: LogEntry["level"], msg: string) {
-    setLogs((l) => [...l, { time: now(), level, msg }]);
-  }
+  useEffect(() => {
+    if (typeof window !== "undefined" && sessionStorage.getItem(STORAGE_KEY) === "1") setAuthed(true);
+  }, []);
 
-  async function handleImport() {
-    if (!file) { toast.error("Veuillez sélectionner un fichier GTFS"); return; }
-    setImporting(true);
-    setProgress(0);
-    appendLog("info", `Début import : ${file.name} (${(file.size / 1024).toFixed(1)} Ko)`);
-    const steps = [
-      "Validation du fichier .zip",
-      "Lecture de stops.txt",
-      "Lecture de routes.txt",
-      "Lecture de trips.txt",
-      "Lecture de stop_times.txt",
-      "Indexation spatiale",
-      "Mise à jour de la base",
-    ];
-    for (let i = 0; i < steps.length; i++) {
-      await new Promise((r) => setTimeout(r, 450));
-      appendLog("ok", steps[i]);
-      setProgress(Math.round(((i + 1) / steps.length) * 100));
-    }
-    appendLog("ok", "Import terminé avec succès.");
-    toast.success("Données GTFS importées");
-    setImporting(false);
-  }
-
-  return (
-    <AppShell>
-      <Header title="Administration" subtitle="Gestion des données GTFS" />
-      <main className="flex-1 overflow-auto p-6 bg-muted/30">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Upload card */}
-          <Card className="p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="size-9 rounded-md bg-primary grid place-items-center text-primary-foreground">
-                <Database className="size-4" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold">Import GTFS</div>
-                <div className="text-xs text-muted-foreground">Fichier .zip au format General Transit Feed Specification</div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="w-full border-2 border-dashed border-border rounded-lg p-8 text-center hover:bg-accent/40 transition-colors"
-            >
-              {file ? (
-                <div className="flex items-center justify-center gap-3">
-                  <FileCheck2 className="size-6 text-access" />
-                  <div className="text-left">
-                    <div className="text-sm font-medium">{file.name}</div>
-                    <div className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(1)} Ko · cliquez pour changer</div>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2">
-                  <Upload className="size-7 text-muted-foreground" />
-                  <div className="text-sm font-medium">Sélectionner un fichier GTFS</div>
-                  <div className="text-xs text-muted-foreground">.zip — max 50 Mo</div>
-                </div>
-              )}
-            </button>
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".zip"
-              className="hidden"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
-
-            {importing && (
-              <div className="mt-4">
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-muted-foreground">Import en cours…</span>
-                  <span className="tabular-nums">{progress}%</span>
-                </div>
-                <div className="h-2 rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
-                </div>
-              </div>
-            )}
-
-            <div className="mt-5 flex gap-2">
-              <Button onClick={handleImport} disabled={!file || importing} className="flex-1">
-                {importing ? <><Loader2 className="size-4 mr-2 animate-spin" /> Import…</> : "Importer les données"}
-              </Button>
-              <Button variant="outline" disabled={importing} onClick={() => { setFile(null); setProgress(0); }}>
-                Réinitialiser
-              </Button>
-            </div>
-          </Card>
-
-          {/* Status card */}
-          <Card className="p-6">
-            <div className="text-sm font-semibold mb-4">Statut du système</div>
-            <ul className="space-y-3 text-sm">
-              <StatusRow ok label="API Backend" detail="connectée" />
-              <StatusRow ok label="Base de données" detail="opérationnelle" />
-              <StatusRow ok label="Cache spatial" detail="indexé" />
-              <StatusRow ok={false} label="Dernière synchro GTFS" detail="il y a 3 jours" warn />
-            </ul>
-            <div className="mt-5 grid grid-cols-3 gap-3 pt-4 border-t">
-              <Mini label="Arrêts" value="1 248" />
-              <Mini label="Lignes" value="84" />
-              <Mini label="Trips/j" value="12 410" />
-            </div>
-          </Card>
-
-          {/* Logs */}
-          <Card className="p-6 lg:col-span-2">
-            <div className="flex items-center justify-between mb-3">
-              <div className="text-sm font-semibold">Logs système</div>
-              <Button variant="ghost" size="sm" onClick={() => setLogs([])}>Vider</Button>
-            </div>
-            <div className="rounded-md bg-foreground/95 text-background font-mono text-xs p-4 max-h-[280px] overflow-auto">
-              {logs.length === 0 ? (
-                <div className="text-background/50">Aucun log.</div>
-              ) : logs.map((l, i) => (
-                <div key={i} className="flex gap-3 py-0.5">
-                  <span className="text-background/50 shrink-0">{l.time}</span>
-                  <span className={l.level === "error" ? "text-red-400" : l.level === "ok" ? "text-emerald-400" : "text-sky-400"}>
-                    [{l.level.toUpperCase()}]
-                  </span>
-                  <span>{l.msg}</span>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-      </main>
-    </AppShell>
-  );
-}
-
-function StatusRow({ ok, warn, label, detail }: { ok: boolean; warn?: boolean; label: string; detail: string }) {
-  return (
-    <li className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        {ok ? <CheckCircle2 className="size-4 text-access" /> : <XCircle className={`size-4 ${warn ? "text-warning" : "text-destructive"}`} />}
-        <span>{label}</span>
+  if (!authed) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-background px-4">
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          if (pwd === ADMIN_PASSWORD) { sessionStorage.setItem(STORAGE_KEY, "1"); setAuthed(true); }
+          else setError("Incorrect password");
+        }} className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-xl">
+          <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/15 text-primary"><Shield className="h-5 w-5" /></div>
+          <h1 className="mt-4 text-lg font-semibold">Admin access</h1>
+          <p className="mt-1 text-xs text-muted-foreground">This area is restricted. Enter the admin password to continue.</p>
+          <input type="password" value={pwd} onChange={(e) => { setPwd(e.target.value); setError(""); }}
+            placeholder="Password" autoFocus
+            className="mt-4 w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+          {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+          <button type="submit" className="mt-3 w-full rounded-md bg-primary py-2 text-sm font-medium text-primary-foreground hover:opacity-90">Unlock</button>
+          <Link to="/" className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3 w-3" /> Back to site</Link>
+          <p className="mt-4 rounded bg-secondary/60 p-2 font-mono text-[10px] text-muted-foreground">Demo password: {ADMIN_PASSWORD}</p>
+        </form>
       </div>
-      <span className="text-xs text-muted-foreground">{detail}</span>
-    </li>
-  );
-}
+    );
+  }
 
-function Mini({ label, value }: { label: string; value: string }) {
+  const nav = [
+    { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+    { to: "/admin/network", label: "Network Analytics", icon: Network },
+    { to: "/admin/gtfs-rt", label: "GTFS Realtime", icon: Radio },
+    { to: "/admin/stats", label: "Statistics", icon: BarChart3 },
+  ];
+
   return (
-    <div className="text-center">
-      <div className="text-lg font-bold tabular-nums">{value}</div>
-      <div className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</div>
+    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
+      <aside className="flex w-52 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
+        <div className="flex h-14 items-center gap-2 border-b border-sidebar-border px-4">
+          <div className="grid h-8 w-8 place-items-center rounded-md bg-gradient-to-br from-primary to-accent text-primary-foreground"><Shield className="h-4 w-4" /></div>
+          <div>
+            <div className="text-sm font-semibold leading-tight">Admin</div>
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Transport Flux</div>
+          </div>
+        </div>
+        <nav className="flex-1 space-y-0.5 px-2 py-3">
+          {nav.map((it) => {
+            const active = it.exact ? pathname === it.to : pathname.startsWith(it.to);
+            return (
+              <Link key={it.to} to={it.to}
+                className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm ${active ? "bg-sidebar-accent text-primary" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"}`}>
+                <it.icon className="h-4 w-4" /> {it.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="space-y-1 border-t border-sidebar-border p-2">
+          <Link to="/app/live-map" className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent">
+            <ArrowLeft className="h-4 w-4" /> Public app
+          </Link>
+          <button onClick={() => { sessionStorage.removeItem(STORAGE_KEY); setAuthed(false); }}
+            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent">
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MockBanner />
+        <main className="min-h-0 flex-1 overflow-y-auto"><Outlet /></main>
+      </div>
     </div>
   );
-}
-
-function now() {
-  return new Date().toLocaleTimeString("fr-FR", { hour12: false });
 }

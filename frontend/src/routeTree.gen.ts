@@ -9,31 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as NetworkRouteImport } from './routes/network'
-import { Route as IsochronesRouteImport } from './routes/isochrones'
-import { Route as HeatmapRouteImport } from './routes/heatmap'
-import { Route as AnalysisRouteImport } from './routes/analysis'
+import { Route as AppRouteImport } from './routes/app'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AppVehiclesRouteImport } from './routes/app.vehicles'
+import { Route as AppStopsRouteImport } from './routes/app.stops'
+import { Route as AppRoutesRouteImport } from './routes/app.routes'
+import { Route as AppNearbyRouteImport } from './routes/app.nearby'
+import { Route as AppLiveMapRouteImport } from './routes/app.live-map'
+import { Route as AppJourneyRouteImport } from './routes/app.journey'
+import { Route as AppIsochroneRouteImport } from './routes/app.isochrone'
+import { Route as AdminStatsRouteImport } from './routes/admin.stats'
+import { Route as AdminNetworkRouteImport } from './routes/admin.network'
+import { Route as AdminGtfsRtRouteImport } from './routes/admin.gtfs-rt'
 
-const NetworkRoute = NetworkRouteImport.update({
-  id: '/network',
-  path: '/network',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IsochronesRoute = IsochronesRouteImport.update({
-  id: '/isochrones',
-  path: '/isochrones',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HeatmapRoute = HeatmapRouteImport.update({
-  id: '/heatmap',
-  path: '/heatmap',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AnalysisRoute = AnalysisRouteImport.update({
-  id: '/analysis',
-  path: '/analysis',
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -46,90 +40,182 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AppVehiclesRoute = AppVehiclesRouteImport.update({
+  id: '/vehicles',
+  path: '/vehicles',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStopsRoute = AppStopsRouteImport.update({
+  id: '/stops',
+  path: '/stops',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRoutesRoute = AppRoutesRouteImport.update({
+  id: '/routes',
+  path: '/routes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNearbyRoute = AppNearbyRouteImport.update({
+  id: '/nearby',
+  path: '/nearby',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLiveMapRoute = AppLiveMapRouteImport.update({
+  id: '/live-map',
+  path: '/live-map',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJourneyRoute = AppJourneyRouteImport.update({
+  id: '/journey',
+  path: '/journey',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIsochroneRoute = AppIsochroneRouteImport.update({
+  id: '/isochrone',
+  path: '/isochrone',
+  getParentRoute: () => AppRoute,
+} as any)
+const AdminStatsRoute = AdminStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNetworkRoute = AdminNetworkRouteImport.update({
+  id: '/network',
+  path: '/network',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGtfsRtRoute = AdminGtfsRtRouteImport.update({
+  id: '/gtfs-rt',
+  path: '/gtfs-rt',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/analysis': typeof AnalysisRoute
-  '/heatmap': typeof HeatmapRoute
-  '/isochrones': typeof IsochronesRoute
-  '/network': typeof NetworkRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/app': typeof AppRouteWithChildren
+  '/admin/gtfs-rt': typeof AdminGtfsRtRoute
+  '/admin/network': typeof AdminNetworkRoute
+  '/admin/stats': typeof AdminStatsRoute
+  '/app/isochrone': typeof AppIsochroneRoute
+  '/app/journey': typeof AppJourneyRoute
+  '/app/live-map': typeof AppLiveMapRoute
+  '/app/nearby': typeof AppNearbyRoute
+  '/app/routes': typeof AppRoutesRoute
+  '/app/stops': typeof AppStopsRoute
+  '/app/vehicles': typeof AppVehiclesRoute
+  '/admin/': typeof AdminIndexRoute
+  '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/analysis': typeof AnalysisRoute
-  '/heatmap': typeof HeatmapRoute
-  '/isochrones': typeof IsochronesRoute
-  '/network': typeof NetworkRoute
+  '/admin/gtfs-rt': typeof AdminGtfsRtRoute
+  '/admin/network': typeof AdminNetworkRoute
+  '/admin/stats': typeof AdminStatsRoute
+  '/app/isochrone': typeof AppIsochroneRoute
+  '/app/journey': typeof AppJourneyRoute
+  '/app/live-map': typeof AppLiveMapRoute
+  '/app/nearby': typeof AppNearbyRoute
+  '/app/routes': typeof AppRoutesRoute
+  '/app/stops': typeof AppStopsRoute
+  '/app/vehicles': typeof AppVehiclesRoute
+  '/admin': typeof AdminIndexRoute
+  '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/analysis': typeof AnalysisRoute
-  '/heatmap': typeof HeatmapRoute
-  '/isochrones': typeof IsochronesRoute
-  '/network': typeof NetworkRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/app': typeof AppRouteWithChildren
+  '/admin/gtfs-rt': typeof AdminGtfsRtRoute
+  '/admin/network': typeof AdminNetworkRoute
+  '/admin/stats': typeof AdminStatsRoute
+  '/app/isochrone': typeof AppIsochroneRoute
+  '/app/journey': typeof AppJourneyRoute
+  '/app/live-map': typeof AppLiveMapRoute
+  '/app/nearby': typeof AppNearbyRoute
+  '/app/routes': typeof AppRoutesRoute
+  '/app/stops': typeof AppStopsRoute
+  '/app/vehicles': typeof AppVehiclesRoute
+  '/admin/': typeof AdminIndexRoute
+  '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
-    | '/analysis'
-    | '/heatmap'
-    | '/isochrones'
-    | '/network'
+    | '/app'
+    | '/admin/gtfs-rt'
+    | '/admin/network'
+    | '/admin/stats'
+    | '/app/isochrone'
+    | '/app/journey'
+    | '/app/live-map'
+    | '/app/nearby'
+    | '/app/routes'
+    | '/app/stops'
+    | '/app/vehicles'
+    | '/admin/'
+    | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/analysis' | '/heatmap' | '/isochrones' | '/network'
+  to:
+    | '/'
+    | '/admin/gtfs-rt'
+    | '/admin/network'
+    | '/admin/stats'
+    | '/app/isochrone'
+    | '/app/journey'
+    | '/app/live-map'
+    | '/app/nearby'
+    | '/app/routes'
+    | '/app/stops'
+    | '/app/vehicles'
+    | '/admin'
+    | '/app'
   id:
     | '__root__'
     | '/'
     | '/admin'
-    | '/analysis'
-    | '/heatmap'
-    | '/isochrones'
-    | '/network'
+    | '/app'
+    | '/admin/gtfs-rt'
+    | '/admin/network'
+    | '/admin/stats'
+    | '/app/isochrone'
+    | '/app/journey'
+    | '/app/live-map'
+    | '/app/nearby'
+    | '/app/routes'
+    | '/app/stops'
+    | '/app/vehicles'
+    | '/admin/'
+    | '/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
-  AnalysisRoute: typeof AnalysisRoute
-  HeatmapRoute: typeof HeatmapRoute
-  IsochronesRoute: typeof IsochronesRoute
-  NetworkRoute: typeof NetworkRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/network': {
-      id: '/network'
-      path: '/network'
-      fullPath: '/network'
-      preLoaderRoute: typeof NetworkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/isochrones': {
-      id: '/isochrones'
-      path: '/isochrones'
-      fullPath: '/isochrones'
-      preLoaderRoute: typeof IsochronesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/heatmap': {
-      id: '/heatmap'
-      path: '/heatmap'
-      fullPath: '/heatmap'
-      preLoaderRoute: typeof HeatmapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/analysis': {
-      id: '/analysis'
-      path: '/analysis'
-      fullPath: '/analysis'
-      preLoaderRoute: typeof AnalysisRouteImport
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -146,26 +232,148 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/app/vehicles': {
+      id: '/app/vehicles'
+      path: '/vehicles'
+      fullPath: '/app/vehicles'
+      preLoaderRoute: typeof AppVehiclesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/stops': {
+      id: '/app/stops'
+      path: '/stops'
+      fullPath: '/app/stops'
+      preLoaderRoute: typeof AppStopsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/routes': {
+      id: '/app/routes'
+      path: '/routes'
+      fullPath: '/app/routes'
+      preLoaderRoute: typeof AppRoutesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/nearby': {
+      id: '/app/nearby'
+      path: '/nearby'
+      fullPath: '/app/nearby'
+      preLoaderRoute: typeof AppNearbyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/live-map': {
+      id: '/app/live-map'
+      path: '/live-map'
+      fullPath: '/app/live-map'
+      preLoaderRoute: typeof AppLiveMapRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/journey': {
+      id: '/app/journey'
+      path: '/journey'
+      fullPath: '/app/journey'
+      preLoaderRoute: typeof AppJourneyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/isochrone': {
+      id: '/app/isochrone'
+      path: '/isochrone'
+      fullPath: '/app/isochrone'
+      preLoaderRoute: typeof AppIsochroneRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/admin/stats': {
+      id: '/admin/stats'
+      path: '/stats'
+      fullPath: '/admin/stats'
+      preLoaderRoute: typeof AdminStatsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/network': {
+      id: '/admin/network'
+      path: '/network'
+      fullPath: '/admin/network'
+      preLoaderRoute: typeof AdminNetworkRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/gtfs-rt': {
+      id: '/admin/gtfs-rt'
+      path: '/gtfs-rt'
+      fullPath: '/admin/gtfs-rt'
+      preLoaderRoute: typeof AdminGtfsRtRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminGtfsRtRoute: typeof AdminGtfsRtRoute
+  AdminNetworkRoute: typeof AdminNetworkRoute
+  AdminStatsRoute: typeof AdminStatsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminGtfsRtRoute: AdminGtfsRtRoute,
+  AdminNetworkRoute: AdminNetworkRoute,
+  AdminStatsRoute: AdminStatsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface AppRouteChildren {
+  AppIsochroneRoute: typeof AppIsochroneRoute
+  AppJourneyRoute: typeof AppJourneyRoute
+  AppLiveMapRoute: typeof AppLiveMapRoute
+  AppNearbyRoute: typeof AppNearbyRoute
+  AppRoutesRoute: typeof AppRoutesRoute
+  AppStopsRoute: typeof AppStopsRoute
+  AppVehiclesRoute: typeof AppVehiclesRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppIsochroneRoute: AppIsochroneRoute,
+  AppJourneyRoute: AppJourneyRoute,
+  AppLiveMapRoute: AppLiveMapRoute,
+  AppNearbyRoute: AppNearbyRoute,
+  AppRoutesRoute: AppRoutesRoute,
+  AppStopsRoute: AppStopsRoute,
+  AppVehiclesRoute: AppVehiclesRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
-  AnalysisRoute: AnalysisRoute,
-  HeatmapRoute: HeatmapRoute,
-  IsochronesRoute: IsochronesRoute,
-  NetworkRoute: NetworkRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
