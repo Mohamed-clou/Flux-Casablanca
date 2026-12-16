@@ -26,7 +26,7 @@ The data uses the **GTFS** standard (stops, routes, shapes, timetables) and a si
 
 ## Tech stack
 
-**Frontend:** React, TypeScript, Vite, TanStack Router and Start, Tailwind CSS, shadcn/ui, Leaflet / MapLibre maps
+**Frontend:** React, TypeScript, Vite, TanStack Router and Start, Tailwind CSS, shadcn/ui, MapLibre GL maps
 **Backend:** Python, FastAPI, pandas, NetworkX, Shapely, httpx, geopy, SQLite
 
 ## Project structure
